@@ -3,402 +3,455 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FB 抽獎小幫手（自動抓留言版）｜長頸鹿美語行銷部</title>
+<title>FB 抽獎小幫手｜長頸鹿美語行銷部</title>
 <style>
-:root{--o:#fd7d14;--od:#db5b02;--bg:#fff8f1;--ink:#333;--muted:#888;--line:#f0dcc8;--teal:#21a3b5}
+:root{--o:#fd7d14;--od:#db5b02;--bg:#fff8f1;--ink:#333;--muted:#888;--line:#f0dcc8;--teal:#21a3b5;--red:#c0392b}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
-header{background:var(--o);color:#fff;padding:18px 24px}
-header h1{margin:0;font-size:22px}
-header p{margin:2px 0 0;opacity:.9;font-size:14px}
-main{max-width:1100px;margin:0 auto;padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media(max-width:860px){main{grid-template-columns:1fr}}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
-.card h2{margin:0 0 10px;font-size:17px;color:var(--od)}
-.step{display:inline-block;background:var(--o);color:#fff;border-radius:50%;width:24px;height:24px;text-align:center;line-height:24px;font-size:13px;margin-right:6px}
-textarea,input[type=text],input[type=number]{width:100%;border:1px solid #ddd;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
-textarea{min-height:180px;resize:vertical}
-label{display:block;font-size:14px;margin:10px 0 4px;font-weight:600}
-.hint{font-size:12px;color:var(--muted);margin:2px 0 0}
+body{margin:0;font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;font-size:14px}
+header{background:var(--o);color:#fff;padding:12px 24px;display:flex;align-items:center;gap:16px}
+header h1{margin:0;font-size:20px}
+header .sub{opacity:.9;font-size:13px}
+.wrap{max-width:1120px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:16px;color:var(--od)}
+.grid{display:grid;grid-template-columns:5fr 6fr;gap:14px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+label.l{display:block;font-size:13px;margin:10px 0 4px;font-weight:600;color:#555}
+input[type=text],input[type=number],input[type=datetime-local],select,textarea{width:100%;border:1px solid #ddd;border-radius:8px;padding:7px 10px;font:inherit}
+textarea{min-height:140px;resize:vertical}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row input[type=number]{width:80px}
-button{font:inherit;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;background:#f3f3f3}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12px;color:var(--muted);margin:2px 0 0}
+button{font:inherit;border:0;border-radius:8px;padding:7px 14px;cursor:pointer;background:#f1f1f1}
 button.pri{background:var(--o);color:#fff;font-weight:700}
 button.pri:hover{background:var(--od)}
-button.big{font-size:20px;padding:14px 28px;width:100%}
+button.teal{background:var(--teal);color:#fff;font-weight:700}
+button.out{background:#fff;border:1px solid var(--o);color:var(--od)}
 button:disabled{opacity:.45;cursor:not-allowed}
-.chk{display:flex;align-items:center;gap:6px;font-weight:400;margin:6px 0}
-.stats{display:flex;gap:10px;margin:10px 0}
-.stat{flex:1;background:var(--bg);border-radius:10px;padding:8px;text-align:center}
-.stat b{display:block;font-size:22px;color:var(--od)}
-.stat span{font-size:12px;color:var(--muted)}
-.prize{display:grid;grid-template-columns:1fr 70px 32px;gap:6px;margin-bottom:6px}
-.prize button{padding:4px}
-#stage{grid-column:1/-1;text-align:center}
-#roller{font-size:44px;font-weight:800;color:var(--od);min-height:72px;margin:10px 0;letter-spacing:2px}
-.full{grid-column:1/-1}
-table{width:100%;border-collapse:collapse;font-size:14px}
+.chk{display:flex;align-items:flex-start;gap:6px;margin:6px 0;font-weight:400}
+.chk small{display:block;color:var(--muted);font-size:12px}
+.user{display:flex;align-items:center;gap:10px}
+.user img{width:36px;height:36px;border-radius:50%}
+.posts{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.post{display:flex;gap:10px;padding:8px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
+.post:hover{background:var(--bg)}.post.sel{background:#ffe7d1;outline:2px solid var(--o)}
+.post img{width:48px;height:48px;object-fit:cover;border-radius:6px;flex:none}
+.post .d,.c .d{color:var(--muted);font-size:12px}
+.kw{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.kw span{background:#ffe7d1;color:var(--od);border-radius:12px;padding:2px 10px;font-size:13px;cursor:pointer}
+.prize{display:grid;grid-template-columns:1fr 80px 32px;gap:6px;margin-bottom:6px}
+.big{width:100%;font-size:18px;padding:12px;border-radius:10px 10px 0 0}
+.tabs{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:8px 0}
+.tabs a{padding:6px 2px;cursor:pointer;color:var(--teal)}
+.tabs a.on{color:var(--ink);font-weight:700;border-bottom:2px solid var(--o)}
+.c{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid #f5ece2}
+.c .av{width:36px;height:36px;border-radius:50%;flex:none;background:#eee center/cover;display:flex;align-items:center;justify-content:center;color:#aaa;font-size:16px}
+.c b{font-size:14px}
+.c .why{color:var(--red);font-size:12px}
+.pager{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:6px 0}
+.pager a{color:var(--teal);cursor:pointer;margin:0 6px}
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:9}
+#overlay .box{background:#fff;border-radius:16px;padding:30px;width:min(560px,92vw);text-align:center}
+#roller{font-size:40px;font-weight:800;color:var(--od);min-height:60px;margin:10px 0}
+#rollerSub{color:var(--muted);min-height:22px}
+table{width:100%;border-collapse:collapse}
 th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 th{background:var(--bg)}
 .tag{display:inline-block;font-size:12px;border-radius:6px;padding:0 6px}
-.win{background:#ffe7d1;color:var(--od)}
-.bak{background:#e1f4f6;color:var(--teal)}
-details{margin-top:8px;font-size:13px}
-.excl{color:#c0392b;font-size:12px}
-pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px;font-size:14px}
-.notice{font-size:13px;background:#fffbe6;border:1px solid #f5e1a4;border-radius:10px;padding:10px 12px}
-.posts{max-height:320px;overflow:auto;border:1px solid var(--line);border-radius:8px;margin-top:8px}
-.post{display:flex;gap:10px;padding:8px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}
-.post:hover{background:var(--bg)}.post.sel{background:#ffe7d1;outline:2px solid var(--o)}
-.post img{width:56px;height:56px;object-fit:cover;border-radius:6px;flex:none}
-.post .d{color:var(--muted);font-size:12px}
-#fbStatus{font-size:13px;margin-left:6px}
-select{font:inherit;font-size:14px;padding:7px;border:1px solid #ddd;border-radius:8px;min-width:220px}
+.win{background:#ffe7d1;color:var(--od)}.bak{background:#e1f4f6;color:var(--teal)}
+pre{white-space:pre-wrap;background:var(--bg);padding:10px;border-radius:8px}
+.notice{font-size:13px;background:#fffbe6;border:1px solid #f5e1a4}
+.warn{font-size:13px;background:#fdecea;border:1px solid #f5c6cb;border-radius:8px;padding:8px 10px;margin-top:8px;display:none}
+dialog{border:0;border-radius:14px;padding:18px;width:min(640px,94vw)}
 </style>
 <script async defer crossorigin="anonymous" src="https://connect.facebook.net/zh_TW/sdk.js"></script>
 </head>
 <body>
-<header>
-  <h1>🎁 FB 抽獎小幫手</h1>
-  <p>登入 FB → 選粉專與貼文自動抓留言 → 設定規則與獎項 → 公開抽獎 → 一鍵產出得獎公告</p>
-</header>
-<main>
-  <section class="card full">
-    <h2><span class="step">0</span>從 FB 粉專自動抓留言</h2>
-    <div class="row">
+<header><h1>🎁 FB 抽獎小幫手</h1><span class="sub">長頸鹿美語行銷部｜讀取粉專貼文留言，公平隨機抽出得獎者</span></header>
+<div class="wrap">
+
+  <section class="card">
+    <h2>授權</h2>
+    <div class="row" style="justify-content:space-between">
+      <div class="user" id="userBox"><span class="hint">請用「粉專管理員」的 FB 帳號登入</span></div>
       <button class="pri" id="fbLogin">用 Facebook 登入</button>
-      <span id="fbStatus" class="hint">請用「粉專管理員」的 FB 帳號登入</span>
     </div>
-    <div id="fbArea" hidden>
-      <label>選擇粉專</label>
-      <select id="pageSel"></select>
-      <label>選擇抽獎貼文（點一下選取）</label>
-      <div class="posts" id="posts"></div>
-      <div class="row" style="margin-top:8px">
-        <button id="morePosts">載入更早的貼文</button>
-        <button class="pri" id="fetchCmts" disabled>抓這篇貼文的留言</button>
-        <span id="fetchStatus" class="hint"></span>
-      </div>
-      <label class="chk"><input type="checkbox" id="exPage" checked> 排除粉專自己的留言（小編回覆）</label>
-      <label class="chk"><input type="checkbox" id="incReply"> 包含留言底下的回覆</label>
-    </div>
-    <details hidden><summary>進階設定</summary>
-      <p class="hint">在 Meta for Developers 建立的應用程式編號（App ID），存在這台電腦的瀏覽器裡，下次不用再填。</p>
-      <div class="row"><input type="text" id="appId" placeholder="App ID，例如 1234567890123456" style="max-width:260px"><input type="text" id="cfgId" placeholder="登入設定編號 Configuration ID（選填）" style="max-width:300px"><button id="saveApp">儲存</button></div>
-      <p class="hint">若應用程式使用「商家專用 Facebook 登入」，請在其「設定」建立一組登入設定，把設定編號填在第二格。</p>
-    </details>
   </section>
 
   <section class="card">
-    <h2><span class="step">1</span>參加名單</h2>
-    <textarea id="raw" placeholder="用上方「抓留言」會自動帶入；也可以手動貼上。&#10;一行一位，格式：姓名,留言內容（逗號或 Tab 分隔）&#10;例如：&#10;王小明,我想要！ #長頸鹿美語 @林小美&#10;陳大華,+1 已分享&#10;&#10;也可以直接貼 Excel 兩欄（姓名、留言），或上傳 CSV。"></textarea>
-    <div class="row" style="margin-top:8px">
-      <input type="file" id="file" accept=".csv,.txt,.tsv">
-      <button id="demo">載入範例資料</button>
+    <h2>抽獎來源</h2>
+    <div class="two">
+      <div><label class="l">粉絲專頁</label><select id="pageSel" disabled><option>請先登入</option></select></div>
+      <div><label class="l">貼文網址（選填，可直接貼上）</label><input type="text" id="postUrl" placeholder="https://www.facebook.com/…/posts/…"></div>
     </div>
-    <p class="hint">CSV 若有標題列（含「名稱、姓名、name、留言、comment」等字樣）會自動跳過。留言匯出工具匯出的 CSV 也能用：會自動抓「姓名」「留言」欄。</p>
-  </section>
-
-  <section class="card">
-    <h2><span class="step">2</span>參加資格規則</h2>
-    <label class="chk"><input type="checkbox" id="dedupe" checked> 同一人重複留言只算一次</label>
-    <label>留言必須包含關鍵字（多個用空白分隔，全部都要有）</label>
-    <input type="text" id="kw" placeholder="例如：#長頸鹿美語">
-    <label>留言最少標註幾個 @</label>
-    <div class="row"><input type="number" id="tags" min="0" value="0"> <span class="hint">0 = 不限。自動抓的留言依 FB 實際標註人數計算；手動貼上的 @ 符號可能會消失。</span></div>
-    <label>留言最少字數</label>
-    <div class="row"><input type="number" id="minlen" min="0" value="0"> <span class="hint">0 = 不限，可擋掉只留「+1」的留言</span></div>
-    <label>留言時間範圍（只算這段時間內的留言）</label>
-    <div class="row"><input type="datetime-local" id="tStart"> 到 <input type="datetime-local" id="tEnd"></div>
-    <p class="hint">空白 = 不限。只對自動抓的留言有效（手動貼上的沒有時間）。</p>
-    <label>排除名單（員工、小編、上次得主，一行一位）</label>
-    <textarea id="exclude" style="min-height:70px"></textarea>
-    <div class="stats">
-      <div class="stat"><b id="sTotal">0</b><span>留言筆數</span></div>
-      <div class="stat"><b id="sValid">0</b><span>合格人數</span></div>
-      <div class="stat"><b id="sOut">0</b><span>不合格／重複</span></div>
+    <label class="l">貼文（點一下選取）</label>
+    <div class="posts" id="posts"><p class="hint" style="padding:8px">登入後會列出粉專最近的貼文</p></div>
+    <div class="row" style="margin-top:6px"><button id="morePosts" disabled>載入更早的貼文</button><span id="postSelInfo" class="hint"></span></div>
+    <div class="row" style="justify-content:center;margin-top:12px">
+      <button class="pri" id="fetchCmts" disabled>💬 抓留言</button>
+      <button class="teal" id="fetchReacts" disabled>👍 抓心情</button>
+      <button class="out" id="openImport">匯入資料</button>
     </div>
-    <details><summary>查看合格與不合格名單</summary><div id="list"></div></details>
+    <label class="chk" style="justify-content:center"><input type="checkbox" id="incReply"> 包含留言底下的回覆</label>
+    <p id="fetchStatus" class="hint" style="text-align:center"></p>
+    <div class="warn" id="anonWarn"></div>
   </section>
 
-  <section class="card full">
-    <h2><span class="step">3</span>獎項設定</h2>
-    <div id="prizes"></div>
-    <div class="row">
-      <button id="addPrize">＋ 新增獎項</button>
-      <label class="chk" style="margin-left:auto">每個獎項另抽備取 <input type="number" id="backup" min="0" value="1" style="width:60px"> 名</label>
+  <div class="grid">
+    <div>
+      <section class="card">
+        <h2>抽獎設定</h2>
+        <label class="l">抽獎活動名稱</label>
+        <input type="text" id="actName" value="長頸鹿美語的抽獎活動">
+        <div id="prizes" style="margin-top:10px"></div>
+        <div class="row"><button id="addPrize">＋ 增加獎項</button>
+          <span style="margin-left:auto">每個獎項另抽備取 <input type="number" id="backup" min="0" value="1" style="width:60px"> 名</span></div>
+      </section>
+
+      <section class="card">
+        <h2>篩選條件</h2>
+        <label class="l">留言關鍵字</label>
+        <input type="text" id="kwIn" placeholder="輸入關鍵字並按 Enter 新增">
+        <p class="hint">不分大小寫，最多 10 個關鍵字，點關鍵字可刪除。</p>
+        <div class="kw" id="kwList"></div>
+        <label class="chk"><input type="radio" name="kwMode" value="any" checked> 符合任一關鍵字</label>
+        <label class="chk"><input type="radio" name="kwMode" value="all"> 符合所有關鍵字</label>
+        <div class="two">
+          <div><label class="l">Tag 好友（位以上）</label><input type="number" id="tags" min="0" value="0"></div>
+          <div><label class="l">留言字數（個字以上）</label><input type="number" id="minlen" min="0" value="0"></div>
+          <div><label class="l">留言開始時間</label><input type="datetime-local" id="tStart"></div>
+          <div><label class="l">留言截止時間</label><input type="datetime-local" id="tEnd"></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="exMine" checked><span>排除我的帳號<small>粉專本身與登入者的留言不列入抽獎名單。</small></span></label>
+        <label class="chk"><input type="checkbox" id="dedupe" checked><span>排除重複帳號<small>同一帳號留言多次，只保留一次抽獎資格。</small></span></label>
+        <label class="chk"><input type="checkbox" id="exHidden" checked><span>排除隱藏的留言<small>被粉專隱藏的留言不列入抽獎名單。</small></span></label>
+        <label class="chk"><input type="checkbox" id="exPrevWin" checked><span>排除重複中獎<small>同一帳號最多只能中獎一次；再次開獎時，會先清除上次紀錄並重新計算。</small></span></label>
+        <label class="l">排除名單（員工、上次得主，一行一位姓名）</label>
+        <textarea id="exclude" style="min-height:70px"></textarea>
+      </section>
     </div>
-    <p class="hint">抽獎順序由上往下；同一人只會中一個獎。</p>
-  </section>
 
-  <section class="card" id="stage">
-    <h2><span class="step">4</span>公開抽獎</h2>
-    <div id="roller">準備好了嗎？</div>
-    <button class="pri big" id="go">開始抽獎</button>
-    <p class="hint">使用瀏覽器的密碼學亂數（crypto.getRandomValues），每次抽獎都會記錄時間與抽獎編號，可錄影或直播當作公正證明。</p>
-  </section>
+    <div>
+      <section class="card" style="padding:0;overflow:hidden">
+        <button class="pri big" id="go">立即開獎</button>
+        <div style="padding:6px 16px 14px">
+          <div class="tabs"><a id="tabOk" class="on">0 筆符合</a><a id="tabNg">0 筆不符合</a>
+            <span style="margin-left:auto"><button id="dlList">下載名單</button></span></div>
+          <div class="pager" id="pagerTop"></div>
+          <div id="list"><p class="hint">抓留言或匯入資料後，名單會顯示在這裡。</p></div>
+          <div class="pager" id="pagerBot"></div>
+        </div>
+      </section>
 
-  <section class="card full" id="resultCard" hidden>
-    <h2><span class="step">5</span>抽獎結果</h2>
-    <p id="meta" class="hint"></p>
-    <table><thead><tr><th>獎項</th><th>身分</th><th>姓名</th><th>留言</th></tr></thead><tbody id="tbody"></tbody></table>
-    <label class="chk" style="margin-top:12px"><input type="checkbox" id="mask" checked> 公告時姓名遮蔽（王小明 → 王O明）</label>
-    <label>得獎公告文案（可直接貼到 FB）</label>
-    <pre id="post"></pre>
-    <div class="row">
-      <button class="pri" id="copy">複製公告文案</button>
-      <button id="csv">下載結果 CSV</button>
+      <section class="card" id="resultCard" hidden>
+        <h2>抽獎結果</h2>
+        <p id="meta" class="hint"></p>
+        <table><thead><tr><th>獎項</th><th>身分</th><th>姓名</th><th>留言</th><th></th></tr></thead><tbody id="tbody"></tbody></table>
+        <label class="chk" style="margin-top:10px"><input type="checkbox" id="mask" checked> 公告時姓名遮蔽（王小明 → 王O明）</label>
+        <label class="l">得獎公告文案（可直接貼到 FB）</label>
+        <pre id="post"></pre>
+        <div class="row"><button class="pri" id="copy">複製公告文案</button><button id="csv">下載結果 CSV</button></div>
+      </section>
     </div>
-  </section>
+  </div>
 
-  <section class="card full notice">
-    <b>辦活動前提醒（Meta 粉專活動規範）：</b>不能以「分享到個人動態」或「標註朋友」作為參加條件，貼文需註明活動與 Meta/Facebook 無關，並寫清楚活動期間、資格、獎項、公布與領獎方式。最安全的參加方式是「按讚＋留言指定內容」。
+  <section class="card notice">
+    <b>辦活動前提醒（Meta 粉專活動規範）：</b>不能以「分享到個人動態」或「標註朋友」作為參加條件；貼文需註明活動與 Meta/Facebook 無關，並寫清楚活動期間、資格、獎項、公布與領獎方式。本工具只讀取資料、不會發文或修改粉專，資料只存在你的瀏覽器。｜<a href="privacy.html" target="_blank">隱私權政策</a>
   </section>
-</main>
+</div>
+
+<div id="overlay"><div class="box"><div id="rollerTitle" style="font-weight:700"></div><div id="roller"></div><div id="rollerSub"></div></div></div>
+
+<dialog id="importDlg">
+  <h3 style="margin-top:0">匯入資料</h3>
+  <p class="hint"><b>從 FB 複製：</b>在貼文把留言排序改成「所有留言」，一直按「查看更多留言」到全部展開，從第一則留言拖曳選取到最後一則，複製後貼在下面，會自動辨識姓名與留言。</p>
+  <p class="hint"><b>或 Excel／CSV：</b>一行一位：姓名,留言（逗號或 Tab 分隔），有標題列會自動辨識「姓名、留言、時間、連結」欄。</p>
+  <textarea id="raw"></textarea>
+  <div class="row" style="margin-top:8px"><input type="file" id="file" accept=".csv,.txt,.tsv">
+    <span style="margin-left:auto"></span><button id="impCancel">取消</button><button class="pri" id="impOk">匯入</button></div>
+</dialog>
 
 <script>
 const $=id=>document.getElementById(id);
-let prizes=[{name:'頭獎',n:1},{name:'貳獎',n:3}];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ANON='留言#';
+let entries=[];          // {uid,name,pic,cmt,tags,time,hidden,link,src,anon}
+let ok=[],ng=[],tab='ok',pageNo=1;const PER=20;
+let keywords=[];
+let prizes=[{name:'',n:1}];
+let prevWinners=new Set();
 let lastResult=null;
+let me=null,pages=[],curPage=null,curPost=null,postsNext=null;
 
+/* ---------- 獎項 ---------- */
 function renderPrizes(){
-  $('prizes').innerHTML='';
+  $('prizes').innerHTML='<div class="prize" style="font-size:13px;font-weight:600;color:#555"><span>獎品</span><span>名額</span><span></span></div>';
   prizes.forEach((p,i)=>{
     const d=document.createElement('div');d.className='prize';
-    d.innerHTML=`<input type="text" value="${esc(p.name)}" placeholder="獎項名稱"><input type="number" min="1" value="${p.n}"><button title="刪除">✕</button>`;
+    d.innerHTML=`<input type="text" value="${esc(p.name)}" placeholder="獎品${i+1} 名稱"><input type="number" min="1" value="${p.n}"><button title="刪除">✕</button>`;
     const [a,b,c]=d.children;
-    a.oninput=()=>p.name=a.value;
-    b.oninput=()=>p.n=Math.max(1,parseInt(b.value)||1);
-    c.onclick=()=>{prizes.splice(i,1);renderPrizes();};
+    a.oninput=()=>p.name=a.value;b.oninput=()=>p.n=Math.max(1,parseInt(b.value)||1);
+    c.onclick=()=>{if(prizes.length>1){prizes.splice(i,1);renderPrizes();}};
     $('prizes').appendChild(d);
   });
 }
-$('addPrize').onclick=()=>{prizes.push({name:'獎項'+(prizes.length+1),n:1});renderPrizes();};
+$('addPrize').onclick=()=>{prizes.push({name:'',n:1});renderPrizes();};
+const prizeName=(p,i)=>p.name.trim()||('獎品'+(i+1));
 
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+/* ---------- 關鍵字 ---------- */
+function renderKw(){$('kwList').innerHTML=keywords.map((k,i)=>`<span data-i="${i}">${esc(k)} ✕</span>`).join('');
+  $('kwList').querySelectorAll('span').forEach(s=>s.onclick=()=>{keywords.splice(+s.dataset.i,1);renderKw();evaluate();});}
+$('kwIn').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();
+  const v=$('kwIn').value.trim();if(v&&keywords.length<10&&!keywords.includes(v)){keywords.push(v);renderKw();evaluate();}
+  $('kwIn').value='';
+});
 
-function splitCSV(line){
-  if(line.includes('\t')) return line.split('\t');
-  const out=[];let cur='',q=false;
-  for(let i=0;i<line.length;i++){
-    const ch=line[i];
-    if(q){ if(ch=='"'&&line[i+1]=='"'){cur+='"';i++;} else if(ch=='"') q=false; else cur+=ch; }
-    else if(ch=='"') q=true;
-    else if(ch==','||ch=='，'&&out.length==0){out.push(cur);cur='';}
-    else cur+=ch;
-  }
-  out.push(cur);return out;
-}
-
-function parse(){
-  const lines=$('raw').value.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
-  let nameIdx=0,cmtIdx=1,tagIdx=-1,timeIdx=-1,idIdx=-1,start=0;
-  if(lines.length){
-    const h=splitCSV(lines[0]).map(x=>x.trim().toLowerCase());
-    const ni=h.findIndex(x=>/姓名|名稱|名字|name|author|使用者/.test(x));
-    const ci=h.findIndex(x=>/留言|內容|comment|message|text/.test(x));
-    if(ni>=0||ci>=0){start=1;if(ni>=0)nameIdx=ni;if(ci>=0)cmtIdx=ci;
-      tagIdx=h.findIndex(x=>/標註/.test(x));timeIdx=h.findIndex(x=>/時間|time/.test(x));idIdx=h.findIndex(x=>/^id$|帳號id/.test(x));}
-  }
-  const simple=start===0;
-  return lines.slice(start).map(l=>{
-    const f=splitCSV(l);
-    const name=(f[nameIdx]||'').trim();
-    const cmt=(simple?f.slice(1).join(','):(f[cmtIdx]||'')).trim();
-    const tags=tagIdx>=0?parseInt(f[tagIdx])||0:(cmt.match(/@/g)||[]).length;
-    const time=timeIdx>=0&&f[timeIdx]?new Date(f[timeIdx].trim()):null;
-    const uid=idIdx>=0&&f[idIdx]?f[idIdx].trim():name;
-    return {name,cmt,tags,time,uid};
-  }).filter(r=>r.name);
-}
-
+/* ---------- 篩選 ---------- */
 function evaluate(){
-  const rows=parse();
-  const kws=$('kw').value.trim().split(/\s+/).filter(Boolean);
-  const minTags=parseInt($('tags').value)||0;
-  const minLen=parseInt($('minlen').value)||0;
+  const mode=document.querySelector('input[name=kwMode]:checked').value;
+  const kws=keywords.map(k=>k.toLowerCase());
+  const minTags=parseInt($('tags').value)||0,minLen=parseInt($('minlen').value)||0;
   const ts=$('tStart').value?new Date($('tStart').value):null,te=$('tEnd').value?new Date($('tEnd').value):null;
   const excl=new Set($('exclude').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean));
-  const seen=new Map();const valid=[],out=[];
-  rows.forEach(r=>{
-    let why='';
-    if(excl.has(r.name)) why='在排除名單';
-    else if(kws.some(k=>!r.cmt.includes(k))) why='缺少關鍵字';
-    else if(minTags&&r.tags<minTags) why='標註人數不足';
+  const mine=new Set([curPage&&curPage.id,me&&me.id].filter(Boolean));
+  const seen=new Set();ok=[];ng=[];
+  entries.forEach(r=>{
+    let why='';const low=(r.cmt||'').toLowerCase();
+    if($('exMine').checked&&mine.has(r.uid)) why='主辦者帳號';
+    else if($('exHidden').checked&&r.hidden) why='隱藏的留言';
+    else if(excl.has(r.name)) why='在排除名單';
+    else if(kws.length&&r.src!=='reaction'&&(mode==='all'?!kws.every(k=>low.includes(k)):!kws.some(k=>low.includes(k)))) why='不符合關鍵字';
+    else if(minTags&&r.src!=='reaction'&&r.tags<minTags) why='標註好友不足';
+    else if(minLen&&r.src!=='reaction'&&[...(r.cmt||'')].length<minLen) why='留言字數不足';
     else if(r.time&&((ts&&r.time<ts)||(te&&r.time>te))) why='不在活動時間內';
-    else if(minLen&&[...r.cmt].length<minLen) why='留言字數不足';
-    else if($('dedupe').checked&&seen.has(r.uid)) why='重複留言';
-    if(why) out.push({...r,why}); else {seen.set(r.uid,1);valid.push(r);}
+    else if($('dedupe').checked&&seen.has(r.uid)) why='重複帳號';
+    if(why) ng.push({...r,why}); else {seen.add(r.uid);ok.push(r);}
   });
-  $('sTotal').textContent=rows.length;$('sValid').textContent=valid.length;$('sOut').textContent=out.length;
-  $('list').innerHTML='<p><b>合格（'+valid.length+'）</b>：'+valid.map(r=>esc(r.name)).join('、')+'</p>'+
-    (out.length?'<p><b>不合格（'+out.length+'）</b>：<br>'+out.map(r=>esc(r.name)+' <span class="excl">('+r.why+')</span>').join('<br>')+'</p>':'');
-  return valid;
+  $('tabOk').textContent=ok.length+' 筆符合';$('tabNg').textContent=ng.length+' 筆不符合';
+  renderList();return ok;
 }
-['raw','kw','tags','minlen','tStart','tEnd','exclude','dedupe'].forEach(id=>$(id).addEventListener('input',evaluate));
-$('dedupe').addEventListener('change',evaluate);$('tStart').addEventListener('change',evaluate);$('tEnd').addEventListener('change',evaluate);
+['tags','minlen','exclude'].forEach(id=>$(id).addEventListener('input',evaluate));
+['tStart','tEnd','exMine','dedupe','exHidden'].forEach(id=>$(id).addEventListener('change',evaluate));
+document.querySelectorAll('input[name=kwMode]').forEach(r=>r.onchange=evaluate);
+$('tabOk').onclick=()=>{tab='ok';pageNo=1;$('tabOk').className='on';$('tabNg').className='';renderList();};
+$('tabNg').onclick=()=>{tab='ng';pageNo=1;$('tabNg').className='on';$('tabOk').className='';renderList();};
 
-$('file').onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();
-  r.onload=()=>{let t=r.result;if(t.includes('�')){const r2=new FileReader();r2.onload=()=>{$('raw').value=r2.result;evaluate();};r2.readAsText(f,'big5');return;}$('raw').value=t.replace(/^﻿/,'');evaluate();};
-  r.readAsText(f,'utf-8');
+const fmt=d=>d?`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`:'';
+function renderList(){
+  const arr=tab==='ok'?ok:ng;const pages=Math.max(1,Math.ceil(arr.length/PER));pageNo=Math.min(pageNo,pages);
+  if(!entries.length){$('list').innerHTML='<p class="hint">抓留言或匯入資料後，名單會顯示在這裡。</p>';$('pagerTop').innerHTML=$('pagerBot').innerHTML='';return;}
+  $('list').innerHTML=arr.slice((pageNo-1)*PER,pageNo*PER).map(r=>`<div class="c">
+    <div class="av" style="${r.pic?`background-image:url('${esc(r.pic)}')`:''}">${r.pic?'':'👤'}</div>
+    <div><b>${esc(r.name)}</b> <span class="d">${fmt(r.time)}${r.src==='reaction'?' · '+esc(r.cmt):''}</span>
+    ${r.src!=='reaction'?`<div>${esc(r.cmt)}</div><div class="d">👤 ${r.tags?'標記 '+r.tags+' 位好友':'沒有標記好友'}${r.link?` · <a href="${esc(r.link)}" target="_blank" rel="noopener">查看</a>`:''}</div>`:''}
+    ${r.why?`<div class="why">✕ ${esc(r.why)}</div>`:''}</div></div>`).join('')||'<p class="hint">沒有資料</p>';
+  const pg=`<span>頁數 ${pageNo}/${pages}</span><span><a data-p="1">« 最前頁</a><a data-p="${pageNo-1}">‹ 上一頁</a><a data-p="${pageNo+1}">下一頁 ›</a><a data-p="${pages}">最後頁 »</a></span>`;
+  $('pagerTop').innerHTML=$('pagerBot').innerHTML=pg;
+  document.querySelectorAll('.pager a').forEach(a=>a.onclick=()=>{pageNo=Math.max(1,Math.min(pages,+a.dataset.p));renderList();});
+}
+function csvDownload(name,rows){
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download=name;a.click();
+}
+$('dlList').onclick=()=>{
+  if(!entries.length)return;
+  csvDownload('抽獎名單.csv',[['狀態','姓名','留言','標註數','時間','id','連結','不符合原因'],
+    ...ok.map(r=>['符合',r.name,r.cmt,r.tags,r.time?r.time.toISOString():'',r.uid,r.link,'']),
+    ...ng.map(r=>['不符合',r.name,r.cmt,r.tags,r.time?r.time.toISOString():'',r.uid,r.link,r.why])]);
 };
 
-$('demo').onclick=()=>{
-  const names=['王小明','陳大華','林美玲','張志豪','李佳穎','黃柏翰','吳怡君','劉建宏','蔡宜蓁','楊承恩','許雅婷','鄭宇翔','謝欣怡','郭冠廷','洪詩涵'];
-  $('raw').value='姓名,留言\n'+names.map((n,i)=>n+','+(i%5==3?'好想要':'我想要！#長頸鹿美語 @朋友'+i)).join('\n')+'\n王小明,再留一次 #長頸鹿美語';
-  $('kw').value='#長頸鹿美語';evaluate();
-};
+/* ---------- 匯入 ---------- */
+function splitCSV(line){
+  if(line.includes('\t'))return line.split('\t');
+  const out=[];let cur='',q=false;
+  for(let i=0;i<line.length;i++){const ch=line[i];
+    if(q){if(ch=='"'&&line[i+1]=='"'){cur+='"';i++;}else if(ch=='"')q=false;else cur+=ch;}
+    else if(ch=='"')q=true;else if(ch==','){out.push(cur);cur='';}else cur+=ch;}
+  out.push(cur);return out;
+}
+// FB 網頁複製的留言：「姓名／留言內容／時間、讚、回覆」交錯
+const FB_BADGE=/^(作者|追蹤|頭號粉絲|頂尖粉絲|新粉絲|新成員|管理員|版主|Author|Top fan|Follow|Admin|Moderator|·|‧|•)$/i;
+const FB_ACT=/^(讚|回覆|分享|已編輯|編輯|最相關|最新|所有留言|查看翻譯|翻譯年糕|隱藏|檢舉|Like|Reply|Share|Edited|Author|Top fan|Follow|See translation|Most relevant|Newest|All comments|·|‧|•|\d+|\d+\s*(秒|分鐘|分|小時|天|週|周|個月|月|年|s|m|h|d|w|y|mo|yr|min|hr)s?|剛剛|Just now|(查看|View).*(留言|回覆|repl|comment).*|\d+\s*則回覆|\d+\s*(replies|reply)|.*(回覆了|replied).*|撰寫留言.*|Write a comment.*|以.+的身分留言.*)$/i;
+function parseFbCopy(text){
+  const lines=text.split(/\r?\n/).map(l=>l.replace(/\u200b/g,'').trim()).filter(Boolean);
+  const out=[];let block=[];
+  const flush=()=>{if(block.length){const name=block[0];const cmt=block.slice(1).join(' ');
+      if(name.length<=40)out.push({uid:name,name,pic:'',cmt,tags:0,time:null,hidden:false,link:'',src:'import',anon:false});}block=[];};
+  for(const l of lines){if(FB_BADGE.test(l))continue;if(FB_ACT.test(l))flush();else block.push(l);}
+  flush();return out;
+}
+function looksFbCopy(text){const ls=text.split(/\r?\n/).map(l=>l.trim());return ls.filter(l=>/^(讚|回覆|Like|Reply)$/.test(l)).length>=2;}
+function parseImport(text){
+  if(looksFbCopy(text))return parseFbCopy(text);
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);if(!lines.length)return[];
+  const h=splitCSV(lines[0]).map(x=>x.trim().toLowerCase());
+  const idx=re=>h.findIndex(x=>re.test(x));
+  const ni=idx(/姓名|名稱|名字|name|author|使用者/),ci=idx(/留言|內容|comment|message|text/);
+  const header=ni>=0||ci>=0;
+  const ti=idx(/時間|time|date/),li=idx(/連結|link|url/),gi=idx(/標註|tag/),ii=idx(/^id$|帳號/);
+  return lines.slice(header?1:0).map((l,n)=>{const f=splitCSV(l);
+    const name=(f[header&&ni>=0?ni:0]||'').trim();
+    const cmt=header?(f[ci>=0?ci:1]||'').trim():f.slice(1).join(',').trim();
+    const time=ti>=0&&f[ti]?new Date(f[ti]):null;
+    return {uid:(ii>=0&&f[ii]?f[ii].trim():name),name,pic:'',cmt,tags:gi>=0?parseInt(f[gi])||0:(cmt.match(/@/g)||[]).length,
+      time:time&&!isNaN(time)?time:null,hidden:false,link:li>=0?(f[li]||'').trim():'',src:'import',anon:false};
+  }).filter(r=>r.name);
+}
+$('openImport').onclick=()=>$('importDlg').showModal();
+$('impCancel').onclick=()=>$('importDlg').close();
+$('impOk').onclick=()=>{entries=parseImport($('raw').value);$('importDlg').close();
+  $('fetchStatus').textContent=`已匯入 ${entries.length} 筆資料`;$('anonWarn').style.display='none';pageNo=1;evaluate();};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{let t=r.result;if(t.includes('�')){const r2=new FileReader();r2.onload=()=>$('raw').value=r2.result;r2.readAsText(f,'big5');return;}$('raw').value=t.replace(/^﻿/,'');};
+  r.readAsText(f,'utf-8');};
 
+/* ---------- 抽獎 ---------- */
 function rand(n){const a=new Uint32Array(1);const lim=Math.floor(0x100000000/n)*n;let x;do{crypto.getRandomValues(a);x=a[0];}while(x>=lim);return x%n;}
-function mask(n){if(!$('mask').checked)return n;const c=[...n];if(c.length<=1)return n;if(c.length==2)return c[0]+'O';return c[0]+'O'.repeat(c.length-2)+c[c.length-1];}
+function mask(n){if(!$('mask').checked)return n;
+  if(/^[\x00-\x7F]+$/.test(n)){const w=n.trim().split(/\s+/);return w.length>1?w[0]+' '+w[w.length-1][0]+'.':(n.length>2?n.slice(0,2)+'***':n);}
+  const c=[...n];if(c.length<=1)return n;if(c.length==2)return c[0]+'O';return c[0]+'O'.repeat(c.length-2)+c[c.length-1];}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-
 $('go').onclick=async()=>{
+  if($('exPrevWin').checked)prevWinners=new Set(); // 再次開獎：清除上次紀錄重新計算
   const pool=evaluate().slice();
+  const need=prizes.reduce((s,p)=>s+p.n,0);
+  if(!pool.length){alert('目前沒有符合資格的名單');return;}
+  if(pool.length<need&&!confirm(`符合資格 ${pool.length} 人，少於正取名額 ${need} 人，要繼續嗎？`))return;
   const bk=parseInt($('backup').value)||0;
-  const need=prizes.reduce((s,p)=>s+p.n+bk,0);
-  if(!prizes.length){alert('請先設定獎項');return;}
-  if(pool.length<prizes.reduce((s,p)=>s+p.n,0)){alert('合格人數不足以抽完正取名額');return;}
-  $('go').disabled=true;
+  $('go').disabled=true;$('overlay').style.display='flex';
   const res=[];
-  for(const p of prizes){
+  for(const [i,p] of prizes.entries()){
     for(const [role,count] of [['正取',p.n],['備取',bk]]){
       for(let k=0;k<count&&pool.length;k++){
+        $('rollerTitle').textContent=`${prizeName(p,i)}　${role}${count>1?(k+1):''}`;$('rollerSub').textContent='';
         const t0=Date.now();
-        while(Date.now()-t0<1500){$('roller').textContent=pool[rand(pool.length)].name;await sleep(60);}
+        while(Date.now()-t0<1600){$('roller').textContent=pool[rand(pool.length)].name;await sleep(55);}
         const w=pool.splice(rand(pool.length),1)[0];
-        $('roller').textContent=`${p.name}${role}：${w.name} 🎉`;
-        res.push({prize:p.name,role:role+(count>1?(k+1):''),...w});
-        await sleep(900);
+        if($('exPrevWin').checked){prevWinners.add(w.uid);for(let j=pool.length-1;j>=0;j--)if(pool[j].uid===w.uid)pool.splice(j,1);}
+        $('roller').textContent=w.name+' 🎉';$('rollerSub').textContent=(w.cmt||'').slice(0,60);
+        res.push({prize:prizeName(p,i),role:role+(count>1?(k+1):''),...w});
+        await sleep(1100);
       }
     }
   }
-  const id='GRF-'+new Date().toISOString().replace(/\D/g,'').slice(0,14)+'-'+rand(9000+1000);
-  lastResult={res,id,time:new Date().toLocaleString('zh-TW',{hour12:false}),valid:evaluate().length};
-  $('roller').textContent='抽獎完成！';
-  $('go').disabled=false;$('go').textContent='重新抽獎';
-  showResult();
+  $('overlay').style.display='none';$('go').disabled=false;$('go').textContent='重新開獎';
+  const now=new Date();
+  lastResult={res,id:'GRF-'+now.getFullYear()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+'-'+(1000+rand(9000)),
+    time:now.toLocaleString('zh-TW',{hour12:false}),valid:ok.length};
+  showResult();$('resultCard').scrollIntoView&&$('resultCard').scrollIntoView({behavior:'smooth'});
 };
-
 function showResult(){
-  const r=lastResult;if(!r)return;
-  $('resultCard').hidden=false;
-  $('meta').textContent=`抽獎時間：${r.time}｜抽獎編號：${r.id}｜合格人數：${r.valid} 人`;
-  $('tbody').innerHTML=r.res.map(x=>`<tr><td>${esc(x.prize)}</td><td><span class="tag ${x.role.startsWith('正')?'win':'bak'}">${x.role}</span></td><td>${esc(x.name)}</td><td>${esc(x.cmt)}</td></tr>`).join('');
-  let t='🎉 抽獎結果公布 🎉\n感謝大家熱情參與！本次共 '+r.valid+' 位符合資格，於 '+r.time+' 公開抽出：\n';
-  prizes.forEach(p=>{const ws=r.res.filter(x=>x.prize===p.name&&x.role.startsWith('正'));if(ws.length)t+='\n🏆 '+p.name+'：'+ws.map(x=>mask(x.name)).join('、');});
+  const r=lastResult;if(!r)return;$('resultCard').hidden=false;
+  $('meta').textContent=`${$('actName').value}｜開獎時間 ${r.time}｜抽獎編號 ${r.id}｜符合資格 ${r.valid} 筆`;
+  $('tbody').innerHTML=r.res.map(x=>`<tr><td>${esc(x.prize)}</td><td><span class="tag ${x.role.startsWith('正')?'win':'bak'}">${x.role}</span></td><td>${esc(x.name)}</td><td>${esc(x.cmt)}</td><td>${/^https:\/\//.test(x.link||'')?`<a href="${esc(x.link)}" target="_blank" rel="noopener">查看</a>`:''}</td></tr>`).join('');
+  let t=`🎉 ${$('actName').value} 得獎名單公布 🎉\n感謝大家熱情參與！本次共 ${r.valid} 筆符合資格，於 ${r.time} 公開抽出：\n`;
+  const names=[...new Set(r.res.map(x=>x.prize))];
+  names.forEach(pn=>{const ws=r.res.filter(x=>x.prize===pn&&x.role.startsWith('正'));if(ws.length)t+=`\n🏆 ${pn}：`+ws.map(x=>x.anon?'【請填入姓名】':mask(x.name)).join('、');});
   t+='\n\n📩 請得獎者於公布後 3 天內私訊粉專，提供姓名、電話與寄送地址，逾期由備取遞補。\n※ 本活動與 Facebook／Meta 無關。';
   $('post').textContent=t;
 }
-$('mask').onchange=showResult;
-$('copy').onclick=()=>{navigator.clipboard.writeText($('post').textContent).then(()=>{$('copy').textContent='已複製 ✓';setTimeout(()=>$('copy').textContent='複製公告文案',1500);});};
-$('csv').onclick=()=>{
-  const r=lastResult;if(!r)return;
-  const q=s=>'"'+String(s).replace(/"/g,'""')+'"';
-  const body=['抽獎編號,'+q(r.id),'抽獎時間,'+q(r.time),'','獎項,身分,姓名,留言',...r.res.map(x=>[x.prize,x.role,x.name,x.cmt].map(q).join(','))].join('\n');
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+body],{type:'text/csv'}));a.download='抽獎結果_'+r.id+'.csv';a.click();
-};
-// ===== Facebook 自動抓留言 =====
-const GV='v21.0';
-let fbReady=false,pages=[],curPage=null,curPost=null,postsNext=null;
-if(!localStorage.getItem('fbAppId'))localStorage.setItem('fbAppId','1167118816057123');$('appId').value=localStorage.getItem('fbAppId')||'';$('cfgId').value=localStorage.getItem('fbCfgId')||'';
-$('saveApp').onclick=()=>{localStorage.setItem('fbAppId',$('appId').value.trim());localStorage.setItem('fbCfgId',$('cfgId').value.trim());initFB();$('fbStatus').textContent='已儲存 App ID，請按登入';};
-function initFB(){
-  const id=localStorage.getItem('fbAppId');
-  if(!id||!window.FB)return false;
-  FB.init({appId:id,cookie:true,xfbml:false,version:GV});fbReady=true;return true;
-}
+$('mask').onchange=showResult;$('actName').oninput=showResult;
+$('copy').onclick=()=>navigator.clipboard.writeText($('post').textContent).then(()=>{$('copy').textContent='已複製 ✓';setTimeout(()=>$('copy').textContent='複製公告文案',1500);});
+$('csv').onclick=()=>{const r=lastResult;if(!r)return;
+  csvDownload('抽獎結果_'+r.id+'.csv',[['活動',$('actName').value],['抽獎編號',r.id],['開獎時間',r.time],[],['獎項','身分','姓名','留言','連結'],...r.res.map(x=>[x.prize,x.role,x.name,x.cmt,x.link||''])]);};
+
+/* ---------- Facebook ---------- */
+const GV='v21.0',APP_ID='1167118816057123';
+let fbReady=false;
+function initFB(){if(!window.FB)return false;if(!fbReady){FB.init({appId:APP_ID,cookie:true,xfbml:false,version:GV});fbReady=true;}return true;}
 window.fbAsyncInit=()=>initFB();
-function api(path,params={}){
-  return new Promise((ok,bad)=>FB.api(path,'GET',params,r=>(!r||r.error)?bad(r&&r.error||{message:'沒有回應'}):ok(r)));
-}
+const api=(path,params={})=>new Promise((res,rej)=>FB.api(path,'GET',params,r=>(!r||r.error)?rej(r&&r.error||{message:'沒有回應'}):res(r)));
 async function apiAll(path,params,onPage){
   let out=[];let r=await api(path,params);
   while(true){out=out.concat(r.data||[]);onPage&&onPage(out.length);
-    if(!(r.paging&&r.paging.next))break;
-    r=await (await fetch(r.paging.next)).json();if(r.error)throw r.error;}
+    if(!(r.paging&&r.paging.next))break;r=await (await fetch(r.paging.next)).json();if(r.error)throw r.error;}
   return out;
 }
 const errMsg=e=>(e&&e.message)||String(e);
 $('fbLogin').onclick=()=>{
-  if(!localStorage.getItem('fbAppId')){$('fbStatus').textContent='請先在下方「第一次使用」填入 App ID';return;}
-  if(!fbReady&&!initFB()){$('fbStatus').textContent='FB 元件還在載入，請稍後再試（需用 https 網址開啟）';return;}
-  FB.login(res=>{(async()=>{
-    if(!res.authResponse){$('fbStatus').textContent='登入被取消';return;}
-    try{
-      const me=await api('/me',{fields:'name'});
-      pages=await apiAll('/me/accounts',{fields:'id,name,access_token',limit:100});
-      if(!pages.length){ // 粉專放在企業管理平台時，改從商家資產讀取
-        try{
-          const biz=await apiAll('/me/businesses',{fields:'id,name',limit:100});
-          for(const b of biz){
-            for(const edge of ['owned_pages','client_pages']){
-              try{const ps=await apiAll(`/${b.id}/${edge}`,{fields:'id,name,access_token',limit:100});
-                ps.forEach(x=>{if(x.access_token&&!pages.some(y=>y.id===x.id))pages.push(x);});}catch(e){console.warn(edge,e);}
-            }
-          }
-        }catch(e){console.warn('businesses',e);}
-      }
-      $('fbStatus').textContent=`已登入：${me.name}，找到 ${pages.length} 個你管理的粉專`;
-      if(!pages.length){
-        let perms='';try{const pr=await api('/me/permissions');perms=(pr.data||[]).map(x=>x.permission+(x.status==='granted'?'✓':'✗')).join('、');}catch(e){}
-        $('fbStatus').textContent+='（請重新登入並勾選粉專）｜已授權：'+perms;return;}
-      $('pageSel').innerHTML=pages.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
-      $('fbArea').hidden=false;selectPage(0);
-    }catch(e){$('fbStatus').textContent='讀取粉專失敗：'+errMsg(e);}
-  })();},localStorage.getItem('fbCfgId')?{config_id:localStorage.getItem('fbCfgId')}:{scope:'pages_show_list,pages_read_engagement,pages_read_user_content,business_management',auth_type:'rerequest'});
+  if(!initFB()){$('userBox').innerHTML='<span class="hint">FB 元件還在載入，請幾秒後再按一次</span>';return;}
+  FB.login(res=>{afterLogin(res);},{scope:'pages_show_list,pages_read_engagement,pages_read_user_content,business_management',auth_type:'rerequest'});
 };
-$('pageSel').onchange=e=>selectPage(+e.target.value);
-async function selectPage(i){
-  curPage=pages[i];curPost=null;$('fetchCmts').disabled=true;$('posts').innerHTML='<p class="hint" style="padding:8px">載入貼文中…</p>';
-  postsNext=null;await loadPosts(true);
+async function afterLogin(res){
+  if(!res.authResponse){$('userBox').innerHTML='<span class="hint">登入被取消</span>';return;}
+  try{
+    me=await api('/me',{fields:'id,name,picture{url}'});
+    pages=await apiAll('/me/accounts',{fields:'id,name,access_token,picture{url}',limit:100});
+    if(!pages.length){try{
+      const biz=await apiAll('/me/businesses',{fields:'id',limit:100});
+      for(const b of biz)for(const edge of ['owned_pages','client_pages']){
+        try{(await apiAll(`/${b.id}/${edge}`,{fields:'id,name,access_token,picture{url}',limit:100})).forEach(x=>{if(x.access_token&&!pages.some(y=>y.id===x.id))pages.push(x);});}catch(e){}
+      }}catch(e){}}
+    $('userBox').innerHTML=`${me.picture?`<img src="${esc(me.picture.data.url)}">`:''}<div><b>${esc(me.name)}</b><div class="hint">已授權，找到 ${pages.length} 個粉專</div></div>`;
+    $('fbLogin').textContent='重新授權';$('fbLogin').className='out';
+    if(!pages.length){$('posts').innerHTML='<p class="hint" style="padding:8px">找不到粉專，請按「重新授權」並勾選要抽獎的粉專。</p>';return;}
+    $('pageSel').innerHTML=pages.map((p,i)=>`<option value="${i}">${esc(p.name)}（${p.id}）</option>`).join('');$('pageSel').disabled=false;
+    selectPage(0);
+  }catch(e){$('userBox').innerHTML='<span class="hint">讀取失敗：'+esc(errMsg(e))+'</span>';}
 }
+$('pageSel').onchange=e=>selectPage(+e.target.value);
+async function selectPage(i){curPage=pages[i];curPost=null;setPostButtons();$('posts').innerHTML='<p class="hint" style="padding:8px">載入貼文中…</p>';postsNext=null;await loadPosts(true);}
+function setPostButtons(){const on=!!curPost;$('fetchCmts').disabled=!on;$('fetchReacts').disabled=!on;
+  $('postSelInfo').textContent=on?'已選：'+((curPost.message||'').slice(0,40)||curPost.id):'';}
 async function loadPosts(first){
   try{
     const r=first?await api(`/${curPage.id}/posts`,{fields:'id,message,created_time,full_picture,permalink_url',limit:15,access_token:curPage.access_token})
                  :await (await fetch(postsNext)).json();
-    if(r.error)throw r.error;
-    if(first)$('posts').innerHTML='';
-    (r.data||[]).forEach(p=>{
-      const d=document.createElement('div');d.className='post';
-      d.innerHTML=(p.full_picture?`<img src="${esc(p.full_picture)}">`:'')+`<div><div class="d">${new Date(p.created_time).toLocaleString('zh-TW',{hour12:false})}</div>${esc((p.message||'（無文字）').slice(0,90))}</div>`;
-      d.onclick=()=>{document.querySelectorAll('.post').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');curPost=p;$('fetchCmts').disabled=false;};
-      $('posts').appendChild(d);
-    });
+    if(r.error)throw r.error;if(first)$('posts').innerHTML='';
+    (r.data||[]).forEach(p=>{const d=document.createElement('div');d.className='post';
+      d.innerHTML=(p.full_picture?`<img src="${esc(p.full_picture)}">`:'')+`<div><div class="d">${new Date(p.created_time).toLocaleString('zh-TW',{hour12:false})}</div>${esc((p.message||'（無文字）').slice(0,110))}</div>`;
+      d.onclick=()=>{document.querySelectorAll('.post').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');curPost=p;$('postUrl').value=p.permalink_url||'';setPostButtons();};
+      $('posts').appendChild(d);});
     postsNext=r.paging&&r.paging.next;$('morePosts').disabled=!postsNext;
-  }catch(e){$('posts').innerHTML='<p class="excl" style="padding:8px">讀取貼文失敗：'+esc(errMsg(e))+'</p>';}
+  }catch(e){$('posts').innerHTML='<p class="hint" style="padding:8px;color:#c0392b">讀取貼文失敗：'+esc(errMsg(e))+'</p>';}
 }
 $('morePosts').onclick=()=>postsNext&&loadPosts(false);
+$('postUrl').addEventListener('change',()=>{ // 從網址判斷貼文
+  if(!curPage)return;const u=$('postUrl').value.trim();
+  let m=u.match(/\/posts\/(\d+)/)||u.match(/story_fbid=(\d+)/)||u.match(/\/(?:videos|photos?)\/(?:[^/]+\/)?(\d+)/)||u.match(/fbid=(\d+)/);
+  if(m){curPost={id:curPage.id+'_'+m[1],message:'（由網址指定的貼文）',permalink_url:u};document.querySelectorAll('.post').forEach(x=>x.classList.remove('sel'));setPostButtons();}
+  else $('postSelInfo').textContent='看不出貼文編號，請改從上方清單點選貼文';
+});
 $('fetchCmts').onclick=async()=>{
-  if(!curPost)return;
-  $('fetchCmts').disabled=true;$('fetchStatus').textContent='抓取中…';
+  if(!curPost)return;$('fetchCmts').disabled=true;$('fetchStatus').textContent='抓取中…';
   try{
-    const list=await apiAll(`/${curPost.id}/comments`,{
-      fields:'id,from{id,name},message,created_time,message_tags',
-      filter:$('incReply').checked?'stream':'toplevel',order:'chronological',limit:100,access_token:curPage.access_token
-    },n=>$('fetchStatus').textContent=`抓取中…已取得 ${n} 則`);
-    const q=v=>'"'+String(v??'').replace(/"/g,'""').replace(/\r?\n/g,' ')+'"';
-    let noName=0,own=0;
-    const rows=[];
-    list.forEach(c=>{
-      if(c.from&&c.from.id===curPage.id&&$('exPage').checked){own++;return;}
-      if(!c.from){noName++;return;}
-      const tags=(c.message_tags||[]).filter(t=>t.type!=='page'||t.id!==curPage.id).length;
-      rows.push([c.from.name,c.message||'',tags,c.created_time,c.from.id].map(q).join(','));
+    const list=await apiAll(`/${curPost.id}/comments`,{fields:'id,from{id,name,picture{url}},message,created_time,message_tags,permalink_url,is_hidden',
+      filter:$('incReply').checked?'stream':'toplevel',order:'chronological',limit:100,access_token:curPage.access_token},n=>$('fetchStatus').textContent=`抓取中…已取得 ${n} 則`);
+    let anon=0;
+    entries=list.map(c=>{
+      const tags=(c.message_tags||[]).filter(t=>t.id!==curPage.id).length;
+      const link=c.permalink_url||('https://www.facebook.com/'+c.id);
+      const base={cmt:c.message||'',tags,time:new Date(c.created_time),hidden:!!c.is_hidden,link,src:'comment'};
+      if(!c.from){anon++;return {...base,uid:c.id,name:ANON+anon,pic:'',anon:true};}
+      return {...base,uid:c.from.id,name:c.from.name,pic:c.from.picture&&c.from.picture.data?c.from.picture.data.url:'',anon:false};
     });
-    $('raw').value='姓名,留言,標註數,時間,id\n'+rows.join('\n');
-    let msg=`完成！共 ${list.length} 則留言，帶入 ${rows.length} 則`;
-    if(own)msg+=`，排除粉專自己 ${own} 則`;
-    if(noName)msg+=`，${noName} 則 FB 未提供留言者姓名（未列入）`;
-    $('fetchStatus').textContent=msg;
-    evaluate();
+    $('fetchStatus').textContent=`完成！共抓到 ${list.length} 則留言`;
+    showAnonWarn(anon,list.length);pageNo=1;evaluate();
   }catch(e){$('fetchStatus').textContent='抓留言失敗：'+errMsg(e);}
-  $('fetchCmts').disabled=false;
+  setPostButtons();
 };
+$('fetchReacts').onclick=async()=>{
+  if(!curPost)return;$('fetchReacts').disabled=true;$('fetchStatus').textContent='抓取心情中…';
+  const label={LIKE:'讚',LOVE:'大心',HAHA:'哈',WOW:'哇',SAD:'嗚',ANGRY:'怒',CARE:'加油',THANKFUL:'感謝',PRIDE:'彩虹'};
+  try{
+    const list=await apiAll(`/${curPost.id}/reactions`,{fields:'id,name,type,pic',limit:100,access_token:curPage.access_token},n=>$('fetchStatus').textContent=`抓取中…已取得 ${n} 個心情`);
+    const named=list.filter(x=>x.name);
+    entries=named.map(x=>({uid:x.id,name:x.name,pic:x.pic||'',cmt:label[x.type]||x.type,tags:0,time:null,hidden:false,link:'',src:'reaction',anon:false}));
+    $('fetchStatus').textContent=`完成！共抓到 ${list.length} 個心情`+(list.length>named.length?`，其中 ${list.length-named.length} 個 FB 未提供姓名（未列入）`:'');
+    $('anonWarn').style.display=list.length&&!named.length?'block':'none';
+    if(list.length&&!named.length)$('anonWarn').textContent='FB 目前不提供按心情者的姓名（應用程式尚未通過 Meta 審核），所以無法用心情抽獎，請改用「抓留言」。';
+    pageNo=1;evaluate();
+  }catch(e){$('fetchStatus').textContent='抓心情失敗：'+errMsg(e);}
+  setPostButtons();
+};
+function showAnonWarn(anon,total){
+  const w=$('anonWarn');if(!anon){w.style.display='none';return;}
+  w.style.display='block';
+  w.innerHTML=`⚠ 有 ${anon}／${total} 則留言 FB 沒有提供留言者姓名（應用程式尚未通過 Meta 審核時會這樣），以「${ANON}編號」參加抽獎。這些留言無法自動判斷重複帳號與排除名單，抽出後請點「查看」連結確認得獎者是誰。`;
+}
 
-renderPrizes();evaluate();
+renderPrizes();renderKw();evaluate();
 </script>
 </body>
 </html>
