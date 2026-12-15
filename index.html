@@ -82,7 +82,7 @@ select{font:inherit;font-size:14px;padding:7px;border:1px solid #ddd;border-radi
       <label class="chk"><input type="checkbox" id="exPage" checked> 排除粉專自己的留言（小編回覆）</label>
       <label class="chk"><input type="checkbox" id="incReply"> 包含留言底下的回覆</label>
     </div>
-    <details><summary>第一次使用：設定 App ID</summary>
+    <details hidden><summary>進階設定</summary>
       <p class="hint">在 Meta for Developers 建立的應用程式編號（App ID），存在這台電腦的瀏覽器裡，下次不用再填。</p>
       <div class="row"><input type="text" id="appId" placeholder="App ID，例如 1234567890123456" style="max-width:260px"><input type="text" id="cfgId" placeholder="登入設定編號 Configuration ID（選填）" style="max-width:300px"><button id="saveApp">儲存</button></div>
       <p class="hint">若應用程式使用「商家專用 Facebook 登入」，請在其「設定」建立一組登入設定，把設定編號填在第二格。</p>
@@ -330,12 +330,25 @@ $('fbLogin').onclick=()=>{
     try{
       const me=await api('/me',{fields:'name'});
       pages=await apiAll('/me/accounts',{fields:'id,name,access_token',limit:100});
+      if(!pages.length){ // 粉專放在企業管理平台時，改從商家資產讀取
+        try{
+          const biz=await apiAll('/me/businesses',{fields:'id,name',limit:100});
+          for(const b of biz){
+            for(const edge of ['owned_pages','client_pages']){
+              try{const ps=await apiAll(`/${b.id}/${edge}`,{fields:'id,name,access_token',limit:100});
+                ps.forEach(x=>{if(x.access_token&&!pages.some(y=>y.id===x.id))pages.push(x);});}catch(e){console.warn(edge,e);}
+            }
+          }
+        }catch(e){console.warn('businesses',e);}
+      }
       $('fbStatus').textContent=`已登入：${me.name}，找到 ${pages.length} 個你管理的粉專`;
-      if(!pages.length){$('fbStatus').textContent+='（登入時請勾選要授權的粉專）';return;}
+      if(!pages.length){
+        let perms='';try{const pr=await api('/me/permissions');perms=(pr.data||[]).map(x=>x.permission+(x.status==='granted'?'✓':'✗')).join('、');}catch(e){}
+        $('fbStatus').textContent+='（請重新登入並勾選粉專）｜已授權：'+perms;return;}
       $('pageSel').innerHTML=pages.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
       $('fbArea').hidden=false;selectPage(0);
     }catch(e){$('fbStatus').textContent='讀取粉專失敗：'+errMsg(e);}
-  })();},localStorage.getItem('fbCfgId')?{config_id:localStorage.getItem('fbCfgId')}:{scope:'pages_show_list,pages_read_engagement,pages_read_user_content',auth_type:'rerequest'});
+  })();},localStorage.getItem('fbCfgId')?{config_id:localStorage.getItem('fbCfgId')}:{scope:'pages_show_list,pages_read_engagement,pages_read_user_content,business_management',auth_type:'rerequest'});
 };
 $('pageSel').onchange=e=>selectPage(+e.target.value);
 async function selectPage(i){
