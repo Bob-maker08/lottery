@@ -105,7 +105,7 @@ select{font:inherit;font-size:14px;padding:7px;border:1px solid #ddd;border-radi
     <label>留言必須包含關鍵字（多個用空白分隔，全部都要有）</label>
     <input type="text" id="kw" placeholder="例如：#長頸鹿美語">
     <label>留言最少標註幾個 @</label>
-    <div class="row"><input type="number" id="tags" min="0" value="0"> <span class="hint">0 = 不限。注意：從 FB 複製留言時 @ 符號常會消失，請先確認資料。</span></div>
+    <div class="row"><input type="number" id="tags" min="0" value="0"> <span class="hint">0 = 不限。自動抓的留言依 FB 實際標註人數計算；手動貼上的 @ 符號可能會消失。</span></div>
     <label>留言最少字數</label>
     <div class="row"><input type="number" id="minlen" min="0" value="0"> <span class="hint">0 = 不限，可擋掉只留「+1」的留言</span></div>
     <label>留言時間範圍（只算這段時間內的留言）</label>
@@ -325,7 +325,7 @@ const errMsg=e=>(e&&e.message)||String(e);
 $('fbLogin').onclick=()=>{
   if(!localStorage.getItem('fbAppId')){$('fbStatus').textContent='請先在下方「第一次使用」填入 App ID';return;}
   if(!fbReady&&!initFB()){$('fbStatus').textContent='FB 元件還在載入，請稍後再試（需用 https 網址開啟）';return;}
-  FB.login(async res=>{
+  FB.login(res=>{(async()=>{
     if(!res.authResponse){$('fbStatus').textContent='登入被取消';return;}
     try{
       const me=await api('/me',{fields:'name'});
@@ -335,7 +335,7 @@ $('fbLogin').onclick=()=>{
       $('pageSel').innerHTML=pages.map((p,i)=>`<option value="${i}">${esc(p.name)}</option>`).join('');
       $('fbArea').hidden=false;selectPage(0);
     }catch(e){$('fbStatus').textContent='讀取粉專失敗：'+errMsg(e);}
-  },localStorage.getItem('fbCfgId')?{config_id:localStorage.getItem('fbCfgId')}:{scope:'pages_show_list,pages_read_engagement,pages_read_user_content',auth_type:'rerequest'});
+  })();},localStorage.getItem('fbCfgId')?{config_id:localStorage.getItem('fbCfgId')}:{scope:'pages_show_list,pages_read_engagement,pages_read_user_content',auth_type:'rerequest'});
 };
 $('pageSel').onchange=e=>selectPage(+e.target.value);
 async function selectPage(i){
