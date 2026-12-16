@@ -452,29 +452,41 @@ $('pageSel').onchange=e=>selectPage(+e.target.value);
 async function selectPage(i){curPage=pages[i];curPost=null;setPostButtons();$('posts').innerHTML='<p class="hint" style="padding:8px">載入貼文中…</p>';postsNext=null;await loadPosts(true);}
 function setPostButtons(){const on=!!curPost;$('fetchCmts').disabled=!on;$('fetchReacts').disabled=!on;
   $('postSelInfo').textContent=on?'已選：'+((curPost.message||'').slice(0,40)||curPost.id):'';}
+let loadingPosts=null;
 async function loadPosts(first){
-  try{
+  if(!first&&loadingPosts)return loadingPosts;
+  return loadingPosts=(async()=>{try{
     const r=first?await api(`/${curPage.id}/posts`,{fields:'id,message,created_time,full_picture,permalink_url',limit:15,access_token:curPage.access_token})
                  :await (await fetch(postsNext)).json();
     if(r.error)throw r.error;if(first){$('posts').innerHTML='';postCache=[];}
     (r.data||[]).forEach(p=>{postCache.push(p);const d=document.createElement('div');d.className='post';d.dataset.id=p.id;
       d.innerHTML=(p.full_picture?`<img src="${esc(p.full_picture)}">`:'')+`<div><div class="d">${new Date(p.created_time).toLocaleString('zh-TW',{hour12:false})}</div>${esc((p.message||'（無文字）').slice(0,110))}</div>`;
       d.onclick=()=>{document.querySelectorAll('.post').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');curPost=p;$('postUrl').value=p.permalink_url||'';setPostButtons();};
-      const q=($('postSearch').value||'').trim().toLowerCase();if(q&&!(p.message||'').toLowerCase().includes(q))d.style.display='none';
+      if(!postHit(p,norm($('postSearch').value)))d.style.display='none';
       $('posts').appendChild(d);});
     postsNext=r.paging&&r.paging.next;$('morePosts').disabled=!postsNext;
   }catch(e){$('posts').innerHTML='<p class="hint" style="padding:8px;color:#c0392b">讀取貼文失敗：'+esc(errMsg(e))+'</p>';}
+  finally{loadingPosts=null;}})();
 }
 $('morePosts').onclick=()=>postsNext&&loadPosts(false);
 let searchTimer=null;
-$('postSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchPosts,350);});
+$('postSearch').addEventListener('input',e=>{if(e.isComposing)return;clearTimeout(searchTimer);searchTimer=setTimeout(searchPosts,500);});
+$('postSearch').addEventListener('compositionend',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchPosts,300);});
+let searchRun=0;
+const norm=t=>String(t||'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
+const postHit=(p,q)=>!q||norm(p&&p.message).includes(q);
 async function searchPosts(){
-  const q=$('postSearch').value.trim().toLowerCase();
+  const run=++searchRun;const raw=$('postSearch').value.trim();const q=norm(raw);
   const apply=()=>{let n=0;document.querySelectorAll('.post').forEach(el=>{const p=postCache.find(x=>x.id===el.dataset.id);
-    const hit=!q||((p&&p.message)||'').toLowerCase().includes(q);el.style.display=hit?'':'none';if(hit)n++;});return n;};
+    const hit=postHit(p,q);el.style.display=hit?'':'none';if(hit)n++;});return n;};
   let n=apply();
-  for(let i=0;q&&n===0&&postsNext&&i<20;i++){$('postSelInfo').textContent=`搜尋中…已比對 ${postCache.length} 篇`;await loadPosts(false);n=apply();}
-  $('postSelInfo').textContent=q?(n?`找到 ${n} 篇含「${$('postSearch').value.trim()}」的貼文，點一下選取`:`最近 ${postCache.length} 篇貼文都沒有「${$('postSearch').value.trim()}」`):'';
+  for(let i=0;q&&n===0&&postsNext&&i<20;i++){
+    $('postSelInfo').textContent=`搜尋中…已比對 ${postCache.length} 篇`;await loadPosts(false);
+    if(run!==searchRun)return; // 使用者又改了搜尋字，舊的搜尋作廢
+    n=apply();
+  }
+  if(run!==searchRun)return;
+  $('postSelInfo').textContent=q?(n?`找到 ${n} 篇含「${raw}」的貼文，點一下選取`:`最近 ${postCache.length} 篇貼文都沒有「${raw}」`):'';
 }
 let urlTimer=null;
 $('postUrl').addEventListener('input',()=>{clearTimeout(urlTimer);urlTimer=setTimeout(findPostByUrl,400);});
