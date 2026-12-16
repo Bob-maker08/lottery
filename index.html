@@ -84,7 +84,8 @@ dialog{border:0;border-radius:14px;padding:18px;width:min(640px,94vw)}
       <div><label class="l">粉絲專頁</label><select id="pageSel" disabled><option>請先登入</option></select></div>
       <div><label class="l">貼文網址（選填，可直接貼上）</label><input type="text" id="postUrl" placeholder="https://www.facebook.com/…/posts/…"></div>
     </div>
-    <label class="l">貼文（點一下選取）</label>
+    <div class="row" style="justify-content:space-between;margin-top:10px"><label class="l" style="margin:0">貼文（點一下選取）</label>
+      <input type="text" id="postSearch" placeholder="🔍 用貼文文字搜尋，例如：聖誕、GNEPT" style="max-width:360px"></div>
     <div class="posts" id="posts"><p class="hint" style="padding:8px">登入後會列出粉專最近的貼文</p></div>
     <div class="row" style="margin-top:6px"><button id="morePosts" disabled>載入更早的貼文</button><span id="postSelInfo" class="hint"></span></div>
     <div class="row" style="justify-content:center;margin-top:12px">
@@ -459,11 +460,22 @@ async function loadPosts(first){
     (r.data||[]).forEach(p=>{postCache.push(p);const d=document.createElement('div');d.className='post';d.dataset.id=p.id;
       d.innerHTML=(p.full_picture?`<img src="${esc(p.full_picture)}">`:'')+`<div><div class="d">${new Date(p.created_time).toLocaleString('zh-TW',{hour12:false})}</div>${esc((p.message||'（無文字）').slice(0,110))}</div>`;
       d.onclick=()=>{document.querySelectorAll('.post').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');curPost=p;$('postUrl').value=p.permalink_url||'';setPostButtons();};
+      const q=($('postSearch').value||'').trim().toLowerCase();if(q&&!(p.message||'').toLowerCase().includes(q))d.style.display='none';
       $('posts').appendChild(d);});
     postsNext=r.paging&&r.paging.next;$('morePosts').disabled=!postsNext;
   }catch(e){$('posts').innerHTML='<p class="hint" style="padding:8px;color:#c0392b">讀取貼文失敗：'+esc(errMsg(e))+'</p>';}
 }
 $('morePosts').onclick=()=>postsNext&&loadPosts(false);
+let searchTimer=null;
+$('postSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(searchPosts,350);});
+async function searchPosts(){
+  const q=$('postSearch').value.trim().toLowerCase();
+  const apply=()=>{let n=0;document.querySelectorAll('.post').forEach(el=>{const p=postCache.find(x=>x.id===el.dataset.id);
+    const hit=!q||((p&&p.message)||'').toLowerCase().includes(q);el.style.display=hit?'':'none';if(hit)n++;});return n;};
+  let n=apply();
+  for(let i=0;q&&n===0&&postsNext&&i<20;i++){$('postSelInfo').textContent=`搜尋中…已比對 ${postCache.length} 篇`;await loadPosts(false);n=apply();}
+  $('postSelInfo').textContent=q?(n?`找到 ${n} 篇含「${$('postSearch').value.trim()}」的貼文，點一下選取`:`最近 ${postCache.length} 篇貼文都沒有「${$('postSearch').value.trim()}」`):'';
+}
 let urlTimer=null;
 $('postUrl').addEventListener('input',()=>{clearTimeout(urlTimer);urlTimer=setTimeout(findPostByUrl,400);});
 $('postUrl').addEventListener('keydown',e=>{if(e.key==='Enter'){clearTimeout(urlTimer);findPostByUrl();}});
@@ -485,10 +497,12 @@ async function findPostByUrl(){
   // 往前載入更多貼文找找看（最多約 300 篇）
   for(let i=0;!p&&postsNext&&i<20;i++){await loadPosts(false);p=postCache.find(match);info.textContent=`搜尋貼文中…已比對 ${postCache.length} 篇`;}
   if(p){choosePost(p,'');return;}
-  if(/^\d+$/.test(k)){ // 數字編號：直接向 FB 確認
-    try{const r=await api(`/${curPage.id}_${k}`,{fields:'id,message,created_time,permalink_url,full_picture',access_token:curPage.access_token});choosePost(r,'');return;}catch(e){}
+  for(const tryId of (/^\d+$/.test(k)?[`${curPage.id}_${k}`]:[`${curPage.id}_${k}`,k])){ // 直接向 FB 確認
+    try{const r=await api(`/${tryId}`,{fields:'id,message,created_time,permalink_url,full_picture',access_token:curPage.access_token});
+      if(r&&r.id){const hit=postCache.find(p=>p.id===r.id)||r;choosePost(hit,'');return;}}catch(e){}
   }
-  info.textContent=`在「${curPage.name}」最近 ${postCache.length} 篇貼文裡找不到這個網址。請確認貼文屬於這個粉專，或改從清單點選`;
+  info.textContent=/pfbid/.test(k)?'FB 網頁上的 pfbid 網址無法對應到貼文，請改用右上「🔍 用貼文文字搜尋」輸入貼文裡的幾個字，再點選貼文'
+    :`在「${curPage.name}」最近 ${postCache.length} 篇貼文裡找不到這個網址，請改用右上「🔍 用貼文文字搜尋」`;
 }
 $('fetchCmts').onclick=async()=>{
   if(!curPost)return;$('fetchCmts').disabled=true;$('fetchStatus').textContent='抓取中…';
