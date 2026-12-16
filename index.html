@@ -480,13 +480,14 @@ async function searchPosts(){
   const apply=()=>{let n=0;document.querySelectorAll('.post').forEach(el=>{const p=postCache.find(x=>x.id===el.dataset.id);
     const hit=postHit(p,q);el.style.display=hit?'':'none';if(hit)n++;});return n;};
   let n=apply();
-  for(let i=0;q&&n===0&&postsNext&&i<20;i++){
+  // 至少比對最近 300 篇；都沒找到時再往前找到 600 篇
+  for(let i=0;q&&postsNext&&(postCache.length<300||(n===0&&postCache.length<600));i++){
     $('postSelInfo').textContent=`搜尋中…已比對 ${postCache.length} 篇`;await loadPosts(false);
     if(run!==searchRun)return; // 使用者又改了搜尋字，舊的搜尋作廢
     n=apply();
   }
   if(run!==searchRun)return;
-  $('postSelInfo').textContent=q?(n?`找到 ${n} 篇含「${raw}」的貼文，點一下選取`:`最近 ${postCache.length} 篇貼文都沒有「${raw}」`):'';
+  $('postSelInfo').textContent=q?(n?`在最近 ${postCache.length} 篇貼文中找到 ${n} 篇含「${raw}」，點一下選取${postsNext?'（要找更舊的請按「載入更早的貼文」）':''}`:`最近 ${postCache.length} 篇貼文都沒有「${raw}」`):'';
 }
 let urlTimer=null;
 $('postUrl').addEventListener('input',()=>{clearTimeout(urlTimer);urlTimer=setTimeout(findPostByUrl,400);});
